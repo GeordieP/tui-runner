@@ -5,7 +5,9 @@ use ratatui::{
     Frame,
 };
 
-pub fn render(frame: &mut Frame) {
+use crate::app::AppState;
+
+pub fn render(frame: &mut Frame, _app: &AppState) {
     let layout = Layout::default()
         .direction(Direction::Horizontal)
         .constraints(vec![
