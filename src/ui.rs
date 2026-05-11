@@ -2,12 +2,45 @@ use ratatui::{
     layout::{Constraint, Direction, Layout},
     style::{Color, Modifier, Style},
     text::{Line, Span},
-    widgets::{Block, Borders, List, ListItem, ListState, Paragraph},
+    widgets::{Block, Borders, List, ListItem, ListState, Paragraph, Wrap},
     Frame,
 };
 
 use crate::app::AppState;
 use crate::models::Node;
+
+pub fn render_error(frame: &mut Frame, error_msg: &str) {
+    let block = Block::default()
+        .title("Error")
+        .borders(Borders::ALL)
+        .border_style(Style::default().fg(Color::Red));
+
+    let paragraph = Paragraph::new(error_msg)
+        .block(block)
+        .wrap(Wrap { trim: true });
+
+    let area = frame.area();
+    // Create a smaller centered box for the error
+    let vertical_layout = Layout::default()
+        .direction(Direction::Vertical)
+        .constraints([
+            Constraint::Percentage(25),
+            Constraint::Percentage(50),
+            Constraint::Percentage(25),
+        ])
+        .split(area);
+        
+    let horizontal_layout = Layout::default()
+        .direction(Direction::Horizontal)
+        .constraints([
+            Constraint::Percentage(10),
+            Constraint::Percentage(80),
+            Constraint::Percentage(10),
+        ])
+        .split(vertical_layout[1]);
+
+    frame.render_widget(paragraph, horizontal_layout[1]);
+}
 
 pub fn render(frame: &mut Frame, app: &AppState) {
     let layout = Layout::default()

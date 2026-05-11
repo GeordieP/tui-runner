@@ -143,3 +143,25 @@ impl AppState {
         Ok(())
     }
 }
+
+pub fn run_error_screen(
+    terminal: &mut ratatui::Terminal<ratatui::backend::CrosstermBackend<std::io::Stdout>>,
+    error_msg: &str,
+) -> io::Result<()> {
+    let msg = format!("{}\n\nPress 'q' or 'Esc' to exit.", error_msg);
+    loop {
+        terminal.draw(|frame| ui::render_error(frame, &msg))?;
+
+        if event::poll(std::time::Duration::from_millis(50))? {
+            if let Event::Key(key) = event::read()? {
+                if key.kind == KeyEventKind::Press {
+                    match key.code {
+                        KeyCode::Char('q') | KeyCode::Esc => break,
+                        _ => {}
+                    }
+                }
+            }
+        }
+    }
+    Ok(())
+}
