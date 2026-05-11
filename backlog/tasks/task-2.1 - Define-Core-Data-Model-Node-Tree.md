@@ -39,3 +39,13 @@ Implement the `Node` enum (Group, Command) and `Tree` struct representing the hi
 5. **Update `src/main.rs`**: Add `mod models;` so the new module is compiled.
 <!-- SECTION:PLAN:END -->
 
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Implemented the core data model.
+
+- Created `src/models.rs` containing `Node` (Group, Command variants) and `Tree` structs.
+- Included necessary derivations (`Debug`, `Clone`, `PartialEq`) and a `name()` helper for `Node`.
+- Verified basic tree construction with unit tests.
+- Formatted, linted, and confirmed all tests pass.
+<!-- SECTION:FINAL_SUMMARY:END -->
