@@ -1,0 +1,92 @@
+use crate::models::Tree;
+use std::fs;
+use std::path::Path;
+
+#[derive(Debug)]
+pub enum ConfigError {
+    Io(std::io::Error),
+    Parse(toml::de::Error),
+}
+
+impl std::fmt::Display for ConfigError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            ConfigError::Io(err) => write!(f, "Failed to read config file: {}", err),
+            ConfigError::Parse(err) => write!(f, "Failed to parse config file: {}", err),
+        }
+    }
+}
+
+impl std::error::Error for ConfigError {}
+
+impl From<std::io::Error> for ConfigError {
+    fn from(err: std::io::Error) -> Self {
+        ConfigError::Io(err)
+    }
+}
+
+pub fn load_config<P: AsRef<Path>>(path: P) -> Result<Tree, ConfigError> {
+    let content = fs::read_to_string(path).map_err(ConfigError::Io)?;
+    let tree: Tree = toml::from_str(&content).map_err(ConfigError::Parse)?;
+    Ok(tree)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::models::Node;
+
+    #[test]
+    fn test_valid_config() {
+        let toml_str = r#"
+        [[nodes]]
+        name = "mix"
+        
+        [[nodes.children]]
+        name = "test"
+        executable = "mix"
+        args = ["test"]
+        description = "Run Elixir tests"
+        
+        [[nodes]]
+        name = "npm start"
+        executable = "npm"
+        args = ["run", "start"]
+        description = "Start JS dev server"
+        "#;
+
+        let tree: Tree = toml::from_str(toml_str).unwrap();
+        
+        assert_eq!(tree.nodes.len(), 2);
+        assert_eq!(tree.nodes[0].name(), "mix");
+        assert_eq!(tree.nodes[1].name(), "npm start");
+
+        if let Node::Group { children, .. } = &tree.nodes[0] {
+            assert_eq!(children.len(), 1);
+            assert_eq!(children[0].name(), "test");
+        } else {
+            panic!("Expected first node to be a Group");
+        }
+    }
+    
+    #[test]
+    fn test_config_missing_description_and_args() {
+        let toml_str = r#"
+        [[nodes]]
+        name = "pwd"
+        executable = "pwd"
+        "#;
+        
+        let tree: Tree = toml::from_str(toml_str).unwrap();
+        assert_eq!(tree.nodes.len(), 1);
+        
+        if let Node::Command { name, executable, args, description } = &tree.nodes[0] {
+            assert_eq!(name, "pwd");
+            assert_eq!(executable, "pwd");
+            assert!(args.is_empty());
+            assert!(description.is_empty());
+        } else {
+            panic!("Expected Command node");
+        }
+    }
+}

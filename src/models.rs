@@ -1,4 +1,7 @@
-#[derive(Debug, Clone, PartialEq)]
+use serde::Deserialize;
+
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(untagged)]
 pub enum Node {
     Group {
         name: String,
@@ -7,7 +10,9 @@ pub enum Node {
     Command {
         name: String,
         executable: String,
+        #[serde(default)]
         args: Vec<String>,
+        #[serde(default)]
         description: String,
     },
 }
@@ -21,7 +26,7 @@ impl Node {
     }
 }
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Deserialize)]
 pub struct Tree {
     pub nodes: Vec<Node>,
 }

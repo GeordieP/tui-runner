@@ -1,0 +1,23 @@
+[[nodes]]
+name = "mix"
+
+  [[nodes.children]]
+  name = "test"
+  executable = "mix"
+  args = ["test"]
+  description = "Run all tests"
+  
+  [[nodes.children]]
+  name = "ecto.setup"
+  executable = "mix"
+  args = ["ecto.setup"]
+  description = "Setup database"
+
+[[nodes]]
+name = "docker-compose"
+
+  [[nodes.children]]
+  name = "up"
+  executable = "docker-compose"
+  args = ["up", "-d"]
+  description = "Start containers"
