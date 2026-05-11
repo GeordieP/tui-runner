@@ -15,6 +15,7 @@ fn main() {
             let mut app_state = app::AppState::new(tree);
             let res = app_state.run(&mut terminal);
 
+            drop(terminal);
             tui::restore_terminal().expect("Failed to restore terminal");
 
             if let Err(err) = res {
