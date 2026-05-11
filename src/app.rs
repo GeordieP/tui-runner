@@ -30,6 +30,27 @@ impl AppState {
         }
     }
 
+    pub fn parent_items(&self) -> &[Node] {
+        if self.path.is_empty() {
+            return &[];
+        }
+        let mut current_nodes = self.nodes.as_slice();
+        // Traverse down to the parent (one level above current path)
+        for &index in &self.path[0..self.path.len() - 1] {
+            if let Some(Node::Group { children, .. }) = current_nodes.get(index) {
+                current_nodes = children.as_slice();
+            } else {
+                return &[];
+            }
+        }
+        current_nodes
+    }
+
+    pub fn selected_node(&self) -> Option<&Node> {
+        let items = self.current_items();
+        items.get(self.cursor_position())
+    }
+
     pub fn current_items(&self) -> &[Node] {
         let mut current_nodes = self.nodes.as_slice();
         for &index in &self.path {
