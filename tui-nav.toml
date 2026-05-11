@@ -1,6 +1,5 @@
 [[nodes]]
 name = "mix"
-
   [[nodes.children]]
   name = "test"
   executable = "mix"
@@ -15,9 +14,13 @@ name = "mix"
 
 [[nodes]]
 name = "docker-compose"
-
   [[nodes.children]]
   name = "up"
   executable = "docker-compose"
   args = ["up", "-d"]
   description = "Start containers"
+
+[[nodes]]
+name = "lazygit"
+executable = "lazygit"
+description = "Run lazygit"
