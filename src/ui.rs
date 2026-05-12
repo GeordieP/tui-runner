@@ -97,6 +97,7 @@ pub fn render(frame: &mut Frame, app: &AppState) {
             let prefix = match node {
                 Node::Group { .. } => "📁 ",
                 Node::Command { .. } => "⚡ ",
+                Node::Form { .. } => "📝 ",
             };
             ListItem::new(format!("{}{}", prefix, node.name()))
         })
@@ -143,6 +144,34 @@ pub fn render(frame: &mut Frame, app: &AppState) {
                     Span::raw(full_cmd),
                 ]),
             ];
+
+            let preview_paragraph = Paragraph::new(text).block(right_block);
+            frame.render_widget(preview_paragraph, layout[2]);
+        }
+        Some(Node::Form { executable, args, description, inputs, .. }) => {
+            let full_cmd = format!("{} {}", executable, args.join(" "));
+            
+            let mut text = vec![
+                Line::from(vec![
+                    Span::styled("Description: ", Style::default().add_modifier(Modifier::BOLD)),
+                    Span::raw(description),
+                ]),
+                Line::from(""),
+                Line::from(vec![
+                    Span::styled("Command (Template): ", Style::default().add_modifier(Modifier::BOLD)),
+                    Span::raw(full_cmd),
+                ]),
+                Line::from(""),
+                Line::from(vec![
+                    Span::styled("Inputs required: ", Style::default().add_modifier(Modifier::BOLD)),
+                    Span::raw(inputs.len().to_string()),
+                ]),
+            ];
+
+            for input in inputs {
+                let req_indicator = if input.required { "[*]" } else { "[ ]" };
+                text.push(Line::from(format!("  {} {} - {}", req_indicator, input.name, input.description.as_deref().unwrap_or(""))));
+            }
 
             let preview_paragraph = Paragraph::new(text).block(right_block);
             frame.render_widget(preview_paragraph, layout[2]);

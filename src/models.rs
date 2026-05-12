@@ -1,8 +1,34 @@
 use serde::Deserialize;
 
+fn default_true() -> bool {
+    true
+}
+
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+pub struct FormInput {
+    pub name: String,
+    pub description: Option<String>,
+    #[serde(default = "default_true")]
+    pub required: bool,
+    #[serde(skip)]
+    pub value: String,
+}
+
 #[derive(Debug, Clone, PartialEq, Deserialize)]
 #[serde(untagged)]
 pub enum Node {
+    Form {
+        #[serde(rename = "type")]
+        _type: FormType, // We use a dummy enum to force matching type = "form"
+        name: String,
+        executable: String,
+        #[serde(default)]
+        args: Vec<String>,
+        #[serde(default)]
+        description: String,
+        #[serde(default)]
+        inputs: Vec<FormInput>,
+    },
     Group {
         name: String,
         children: Vec<Node>,
@@ -17,11 +43,18 @@ pub enum Node {
     },
 }
 
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+pub enum FormType {
+    #[serde(rename = "form")]
+    Form,
+}
+
 impl Node {
     pub fn name(&self) -> &str {
         match self {
             Node::Group { name, .. } => name,
             Node::Command { name, .. } => name,
+            Node::Form { name, .. } => name,
         }
     }
 }

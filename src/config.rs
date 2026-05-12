@@ -89,4 +89,49 @@ mod tests {
             panic!("Expected Command node");
         }
     }
+
+    #[test]
+    fn test_config_form_node() {
+        let toml_str = r#"
+        [[nodes]]
+        type = "form"
+        name = "Run Specific Test"
+        description = "Runs a single ExUnit test file"
+        executable = "mix"
+        args = ["test", "{{test_path}}"]
+
+        [[nodes.inputs]]
+        name = "test_path"
+        description = "Path to the test file"
+        
+        [[nodes.inputs]]
+        name = "optional_arg"
+        required = false
+        "#;
+        
+        let tree: Tree = toml::from_str(toml_str).unwrap();
+        assert_eq!(tree.nodes.len(), 1);
+        
+        if let Node::Form { name, executable, args, description, inputs, .. } = &tree.nodes[0] {
+            assert_eq!(name, "Run Specific Test");
+            assert_eq!(executable, "mix");
+            assert_eq!(args, &["test".to_string(), "{{test_path}}".to_string()]);
+            assert_eq!(description, "Runs a single ExUnit test file");
+            
+            assert_eq!(inputs.len(), 2);
+            
+            assert_eq!(inputs[0].name, "test_path");
+            assert_eq!(inputs[0].description, Some("Path to the test file".to_string()));
+            assert_eq!(inputs[0].required, true); // default
+            assert_eq!(inputs[0].value, ""); // skipped/default
+            
+            assert_eq!(inputs[1].name, "optional_arg");
+            assert_eq!(inputs[1].description, None);
+            assert_eq!(inputs[1].required, false);
+            assert_eq!(inputs[1].value, "");
+            
+        } else {
+            panic!("Expected Form node");
+        }
+    }
 }

@@ -8,12 +8,18 @@ use crate::{
     ui,
 };
 
+pub struct FormState {
+    pub form_node: Node,
+    pub focused_index: usize,
+}
+
 pub struct AppState {
     pub nodes: Vec<Node>,
     pub path: Vec<usize>,
     pub cursor_positions: HashMap<Vec<usize>, usize>,
     pub should_quit: bool,
     pub command_to_run: Option<Node>,
+    pub active_form: Option<FormState>,
 }
 
 impl AppState {
@@ -27,6 +33,7 @@ impl AppState {
             cursor_positions,
             should_quit: false,
             command_to_run: None,
+            active_form: None,
         }
     }
 
@@ -109,6 +116,12 @@ impl AppState {
                 Node::Command { .. } => {
                     self.command_to_run = Some(node.clone());
                     self.should_quit = true;
+                }
+                Node::Form { .. } => {
+                    self.active_form = Some(FormState {
+                        form_node: node.clone(),
+                        focused_index: 0,
+                    });
                 }
             }
         }

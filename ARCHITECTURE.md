@@ -9,6 +9,7 @@ The system represents commands as a hierarchical tree structure.
 *   **`Node` Enum**:
     *   `Group(name, children)`: A folder-like node containing other nodes (e.g., the `mix` root, or a namespace like `mix ecto`).
     *   `Command(name, executable, args, description)`: A leaf node representing a runnable command (e.g., `mix test`).
+    *   `Form(name, executable, args, description, inputs)`: A leaf node representing a runnable command that requires user input before execution. `inputs` defines the expected fields.
 *   **`Tree`**: The root structure holding the top-level nodes.
 
 ## 3. State Management (`AppState`)

@@ -24,3 +24,20 @@ name = "docker-compose"
 name = "lazygit"
 executable = "lazygit"
 description = "Run lazygit"
+
+[[nodes]]
+type = "form"
+name = "NPM Run Test (Form Example)"
+description = "Run an npm test by name with retries"
+executable = "npm"
+args = ["run", "test", "--", "{{test_name}}", "--retries", "{{retries}}"]
+
+  [[nodes.inputs]]
+  name = "test_name"
+  description = "Name of the test to run"
+
+  [[nodes.inputs]]
+  name = "retries"
+  description = "Number of retries (optional)"
+  required = false
+
