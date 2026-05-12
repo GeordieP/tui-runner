@@ -2,12 +2,32 @@ use ratatui::{
     layout::{Constraint, Direction, Layout},
     style::{Color, Modifier, Style},
     text::{Line, Span},
-    widgets::{Block, Borders, List, ListItem, ListState, Paragraph, Wrap},
+    widgets::{Block, Borders, Clear, List, ListItem, ListState, Paragraph, Wrap},
     Frame,
 };
 
 use crate::app::AppState;
 use crate::models::Node;
+
+fn centered_rect(percent_x: u16, percent_y: u16, r: ratatui::layout::Rect) -> ratatui::layout::Rect {
+    let popup_layout = Layout::default()
+        .direction(Direction::Vertical)
+        .constraints([
+            Constraint::Percentage((100 - percent_y) / 2),
+            Constraint::Percentage(percent_y),
+            Constraint::Percentage((100 - percent_y) / 2),
+        ])
+        .split(r);
+
+    Layout::default()
+        .direction(Direction::Horizontal)
+        .constraints([
+            Constraint::Percentage((100 - percent_x) / 2),
+            Constraint::Percentage(percent_x),
+            Constraint::Percentage((100 - percent_x) / 2),
+        ])
+        .split(popup_layout[1])[1]
+}
 
 pub fn render_error(frame: &mut Frame, error_msg: &str) {
     let block = Block::default()
@@ -178,6 +198,66 @@ pub fn render(frame: &mut Frame, app: &AppState) {
         }
         None => {
             frame.render_widget(Paragraph::new("").block(right_block), layout[2]);
+        }
+    }
+
+    // 4. Form Pop-up Overlay
+    if let Some(form_state) = &app.active_form {
+        if let Node::Form { name, inputs, .. } = &form_state.form_node {
+            let area = centered_rect(60, 60, frame.area());
+            frame.render_widget(Clear, area);
+
+            let block = Block::default()
+                .title(format!(" Form: {} ", name))
+                .borders(Borders::ALL)
+                .style(Style::default().fg(Color::Reset));
+            
+            let inner_area = block.inner(area);
+            frame.render_widget(block, area);
+
+            let mut constraints = Vec::new();
+            for _ in inputs {
+                constraints.push(Constraint::Length(4)); // Title line + top border + text + bottom border
+            }
+            constraints.push(Constraint::Min(0));
+
+            let chunks = Layout::default()
+                .direction(Direction::Vertical)
+                .margin(1)
+                .constraints(constraints)
+                .split(inner_area);
+
+            for (i, input) in inputs.iter().enumerate() {
+                if i >= chunks.len() - 1 {
+                    break;
+                }
+                
+                let is_focused = i == form_state.focused_index;
+                let color = if is_focused { Color::Yellow } else { Color::DarkGray };
+
+                let input_title = if let Some(desc) = &input.description {
+                    format!("{} ({})", input.name, desc)
+                } else {
+                    input.name.clone()
+                };
+
+                let display_text = if is_focused {
+                    format!("{}█", input.value)
+                } else {
+                    input.value.clone()
+                };
+
+                let p = Paragraph::new(display_text)
+                    .block(
+                        Block::default()
+                            .borders(Borders::ALL)
+                            .title(input_title)
+                            .border_style(Style::default().fg(color))
+                    )
+                    .style(Style::default().fg(Color::Reset));
+                
+                frame.render_widget(p, chunks[i]);
+            }
         }
     }
 }

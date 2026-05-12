@@ -131,6 +131,52 @@ impl AppState {
         self.path.pop();
     }
 
+    pub fn handle_form_event(&mut self, key: crossterm::event::KeyEvent) {
+        if let Some(form_state) = &mut self.active_form {
+            match key.code {
+                KeyCode::Esc => {
+                    self.active_form = None;
+                    return;
+                }
+                KeyCode::Tab | KeyCode::Down => {
+                    if let Node::Form { inputs, .. } = &form_state.form_node {
+                        let len = inputs.len();
+                        if len > 0 {
+                            form_state.focused_index = (form_state.focused_index + 1) % len;
+                        }
+                    }
+                }
+                KeyCode::BackTab | KeyCode::Up => {
+                    if let Node::Form { inputs, .. } = &form_state.form_node {
+                        let len = inputs.len();
+                        if len > 0 {
+                            if form_state.focused_index == 0 {
+                                form_state.focused_index = len - 1;
+                            } else {
+                                form_state.focused_index -= 1;
+                            }
+                        }
+                    }
+                }
+                KeyCode::Backspace => {
+                    if let Node::Form { inputs, .. } = &mut form_state.form_node {
+                        if let Some(input) = inputs.get_mut(form_state.focused_index) {
+                            input.value.pop();
+                        }
+                    }
+                }
+                KeyCode::Char(c) => {
+                    if let Node::Form { inputs, .. } = &mut form_state.form_node {
+                        if let Some(input) = inputs.get_mut(form_state.focused_index) {
+                            input.value.push(c);
+                        }
+                    }
+                }
+                _ => {}
+            }
+        }
+    }
+
     pub fn run(
         &mut self,
         terminal: &mut ratatui::Terminal<ratatui::backend::CrosstermBackend<std::io::Stdout>>,
@@ -141,13 +187,17 @@ impl AppState {
             if event::poll(std::time::Duration::from_millis(50))? {
                 if let Event::Key(key) = event::read()? {
                     if key.kind == KeyEventKind::Press {
-                        match key.code {
-                            KeyCode::Char('q') | KeyCode::Esc => self.should_quit = true,
-                            KeyCode::Down | KeyCode::Char('j') => self.next(),
-                            KeyCode::Up | KeyCode::Char('k') => self.previous(),
-                            KeyCode::Right | KeyCode::Char('l') | KeyCode::Enter => self.enter(),
-                            KeyCode::Left | KeyCode::Char('h') | KeyCode::Backspace => self.go_back(),
-                            _ => {}
+                        if self.active_form.is_some() {
+                            self.handle_form_event(key);
+                        } else {
+                            match key.code {
+                                KeyCode::Char('q') | KeyCode::Esc => self.should_quit = true,
+                                KeyCode::Down | KeyCode::Char('j') => self.next(),
+                                KeyCode::Up | KeyCode::Char('k') => self.previous(),
+                                KeyCode::Right | KeyCode::Char('l') | KeyCode::Enter => self.enter(),
+                                KeyCode::Left | KeyCode::Char('h') | KeyCode::Backspace => self.go_back(),
+                                _ => {}
+                            }
                         }
                     }
                 }
