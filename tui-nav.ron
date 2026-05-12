@@ -1,0 +1,54 @@
+Tree(
+    nodes: [
+        Group(
+            name: "mix",
+            children: [
+                Command(
+                    name: "test",
+                    executable: "mix",
+                    args: ["test"],
+                    description: "Run all tests",
+                ),
+                Command(
+                    name: "ecto.setup",
+                    executable: "mix",
+                    args: ["ecto.setup"],
+                    description: "Setup database",
+                ),
+            ]
+        ),
+        Group(
+            name: "docker-compose",
+            children: [
+                Command(
+                    name: "up",
+                    executable: "docker-compose",
+                    args: ["up", "-d"],
+                    description: "Start containers",
+                ),
+            ]
+        ),
+        Command(
+            name: "lazygit",
+            executable: "lazygit",
+            description: "Run lazygit",
+        ),
+        Form(
+            name: "Form Example using echo",
+            executable: "echo",
+            args: ["hello", "{{your_name}},", "welcome to", "{{app_name}}"],
+            description: "echo some strings",
+            inputs: [
+                (
+                    name: "your_name",
+                    description: Some("Your name"),
+                ),
+                (
+                    name: "app_name",
+                    description: Some("Name of the app"),
+                    required: false,
+                ),
+            ]
+        ),
+    ]
+)

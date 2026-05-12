@@ -15,11 +15,8 @@ pub struct FormInput {
 }
 
 #[derive(Debug, Clone, PartialEq, Deserialize)]
-#[serde(untagged)]
 pub enum Node {
     Form {
-        #[serde(rename = "type")]
-        _type: FormType, // We use a dummy enum to force matching type = "form"
         name: String,
         executable: String,
         #[serde(default)]
@@ -41,12 +38,6 @@ pub enum Node {
         #[serde(default)]
         description: String,
     },
-}
-
-#[derive(Debug, Clone, PartialEq, Deserialize)]
-pub enum FormType {
-    #[serde(rename = "form")]
-    Form,
 }
 
 impl Node {

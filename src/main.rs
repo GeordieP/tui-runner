@@ -7,7 +7,7 @@ pub mod ui;
 use std::os::unix::process::CommandExt;
 
 fn main() {
-    match config::load_config("tui-nav.toml") {
+    match config::load_config("tui-nav.ron") {
         Ok(tree) => {
             tui::setup_panic_hook();
             let mut terminal = tui::init_terminal().expect("Failed to initialize terminal");

@@ -33,10 +33,10 @@ The UI will rely on **Base ANSI colors** to ensure it looks natural and respects
 
 ## 5. Command Discovery / Configuration
 The application populates its `Tree` of commands purely through **Static Configuration**.
-It will read a local configuration file named `tui-nav.toml` provided by the user in their project root. This allows for a generic MVP where the user can manually define any runner (`mix`, `npm`, `docker-compose`, scripts) and design the exact nested hierarchy they desire.
+It will read a local configuration file named `tui-nav.ron` provided by the user in their project root. This allows for a generic MVP where the user can manually define any runner (`mix`, `npm`, `docker-compose`, scripts) and design the exact nested hierarchy they desire.
 
 ## 6. Error Handling
-*   **Startup / Config Parsing Errors:** If `tui-nav.toml` cannot be read or parsed, the TUI will display an error screen internally rather than crashing out. The user can press `q` to exit.
+*   **Startup / Config Parsing Errors:** If `tui-nav.ron` cannot be read or parsed, the TUI will display an error screen internally rather than crashing out. The user can press `q` to exit.
 *   **Execution Errors:** Handled by the underlying OS since we use `exec`, but any failure *during* the `exec` call itself (e.g. executable not found) will be displayed via the in-TUI error screen.
 
 ## 7. Execution Handoff
