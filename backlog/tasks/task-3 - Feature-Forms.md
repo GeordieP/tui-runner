@@ -4,7 +4,7 @@ title: 'Feature: Forms'
 status: To Do
 assignee: []
 created_date: '2026-05-12 03:18'
-updated_date: '2026-05-12 03:38'
+updated_date: '2026-05-12 20:20'
 labels: []
 dependencies: []
 ordinal: 9000
@@ -19,13 +19,42 @@ When a "form" node is run, it should show a TUI pop-up for the user to fill in a
 
 Example use case: Passing a test name to a configured "run this specific test in isolation" command.
 
-Sub-tasks:
+Configuration Syntax Example:
 
-- Define form spec for the `tui-nav.toml` config file
-- Specify a state struct for holding a list of form inputs and their current text value
-- - form input enum could have `None`, or `Some<T>` value
-- Parse the config file into the state struct
-- UI layout; render a form based on the state struct
-- Submitting the form, running the command with substitutions from the state
-- - TODO: how should the substitutions be specified in the config?
+```toml
+[[node]]
+type = "form"
+name = "Run Specific Test"
+description = "Runs a single ExUnit test file"
+executable = "mix"
+args = ["test", "{{test_path}}"]
+
+[[node.inputs]]
+name = "test_path"
+description = "Path to the test file (e.g., test/my_app/my_module_test.exs)"
+required = true
+```
+
+Substitution Syntax:
+Use handlebars style `{{input_name}}` in the `args` array.
+
+Keybindings (when form pop-up is active):
+- `Tab` / `Shift-Tab`: Next/Previous field
+- `Up` / `Down`: Next/Previous field
+- `Enter`: Submit form (executes if valid, shows inline error on required fields if invalid)
+- `Esc`: Cancel form and close pop-up
 <!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 Complete all the sub-tasks (TASK-3.1, TASK-3.2, TASK-3.3)
+<!-- AC:END -->
+
+
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+We discussed typing of form inputs (e.g. string vs number). 
+Decided on **Option A (Keep it simple/MVP)**: All inputs are treated as strings. The underlying CLI command is responsible for throwing an error if the user provides an invalid format (e.g. typing "abc" when a port number was expected). No client-side type validation will be added to the form at this time.
+<!-- SECTION:NOTES:END -->
