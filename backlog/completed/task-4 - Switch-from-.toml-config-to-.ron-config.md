@@ -1,10 +1,10 @@
 ---
 id: TASK-4
 title: Switch from .toml config to .ron config
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-05-12 03:57'
-updated_date: '2026-05-12 23:04'
+updated_date: '2026-05-12 23:06'
 labels: []
 dependencies: []
 ordinal: 10000
@@ -20,13 +20,15 @@ https://github.com/ron-rs/ron
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The `ron` crate is added to dependencies and `toml` is removed
-- [ ] #2 The `Node` enum in `src/models.rs` is cleaned up: `#[serde(untagged)]` and `FormType` hacks are removed
-- [ ] #3 `src/config.rs` uses `ron::from_str` and handles `ron::error::SpannedError`
-- [ ] #4 All tests in `src/config.rs` are rewritten to parse `.ron` strings instead of `.toml`
-- [ ] #5 The default config filename loaded in `src/main.rs` is changed from `tui-nav.toml` to `tui-nav.ron`
-- [ ] #6 `ARCHITECTURE.md` is updated to mention `tui-nav.ron` instead of `tui-nav.toml`
+- [x] #1 The `ron` crate is added to dependencies and `toml` is removed
+- [x] #2 The `Node` enum in `src/models.rs` is cleaned up: `#[serde(untagged)]` and `FormType` hacks are removed
+- [x] #3 `src/config.rs` uses `ron::from_str` and handles `ron::error::SpannedError`
+- [x] #4 All tests in `src/config.rs` are rewritten to parse `.ron` strings instead of `.toml`
+- [x] #5 The default config filename loaded in `src/main.rs` is changed from `tui-nav.toml` to `tui-nav.ron`
+- [x] #6 `ARCHITECTURE.md` is updated to mention `tui-nav.ron` instead of `tui-nav.toml`
 <!-- AC:END -->
+
+
 
 ## Implementation Plan
 
@@ -52,3 +54,18 @@ https://github.com/ron-rs/ron
 * In `src/main.rs`, update the initialization block to load `"tui-nav.ron"`.
 * In `ARCHITECTURE.md`, replace the references to `tui-nav.toml` with `tui-nav.ron` (lines 35-39).
 <!-- SECTION:PLAN:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Switched from .toml config to .ron config.
+
+- Updated `Cargo.toml` to depend on `ron = "0.8"` and removed `toml`.
+- Cleaned up `models.rs` by removing `#[serde(untagged)]`, the `FormType` enum, and the `_type` workaround on `Node::Form`.
+- Updated `config.rs` parsing logic to `ron::from_str` and handling `ron::error::SpannedError`.
+- Rewrote the unit tests in `config.rs` with valid RON strings.
+- Renamed the configuration file reference in `src/main.rs` to `"tui-nav.ron"`.
+- Updated `ARCHITECTURE.md` documentation to refer to `.ron` instead of `.toml`.
+
+All tests passing successfully.
+<!-- SECTION:FINAL_SUMMARY:END -->

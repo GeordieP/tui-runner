@@ -5,7 +5,7 @@ use std::path::Path;
 #[derive(Debug)]
 pub enum ConfigError {
     Io(std::io::Error),
-    Parse(toml::de::Error),
+    Parse(ron::error::SpannedError),
 }
 
 impl std::fmt::Display for ConfigError {
@@ -27,7 +27,7 @@ impl From<std::io::Error> for ConfigError {
 
 pub fn load_config<P: AsRef<Path>>(path: P) -> Result<Tree, ConfigError> {
     let content = fs::read_to_string(path).map_err(ConfigError::Io)?;
-    let tree: Tree = toml::from_str(&content).map_err(ConfigError::Parse)?;
+    let tree: Tree = ron::from_str(&content).map_err(ConfigError::Parse)?;
     Ok(tree)
 }
 
@@ -38,24 +38,29 @@ mod tests {
 
     #[test]
     fn test_valid_config() {
-        let toml_str = r#"
-        [[nodes]]
-        name = "mix"
-        
-        [[nodes.children]]
-        name = "test"
-        executable = "mix"
-        args = ["test"]
-        description = "Run Elixir tests"
-        
-        [[nodes]]
-        name = "npm start"
-        executable = "npm"
-        args = ["run", "start"]
-        description = "Start JS dev server"
+        let ron_str = r#"
+        Tree(nodes: [
+            Group(
+                name: "mix",
+                children: [
+                    Command(
+                        name: "test",
+                        executable: "mix",
+                        args: ["test"],
+                        description: "Run Elixir tests"
+                    )
+                ]
+            ),
+            Command(
+                name: "npm start",
+                executable: "npm",
+                args: ["run", "start"],
+                description: "Start JS dev server"
+            )
+        ])
         "#;
 
-        let tree: Tree = toml::from_str(toml_str).unwrap();
+        let tree: Tree = ron::from_str(ron_str).unwrap();
         
         assert_eq!(tree.nodes.len(), 2);
         assert_eq!(tree.nodes[0].name(), "mix");
@@ -71,13 +76,16 @@ mod tests {
     
     #[test]
     fn test_config_missing_description_and_args() {
-        let toml_str = r#"
-        [[nodes]]
-        name = "pwd"
-        executable = "pwd"
+        let ron_str = r#"
+        Tree(nodes: [
+            Command(
+                name: "pwd",
+                executable: "pwd",
+            )
+        ])
         "#;
         
-        let tree: Tree = toml::from_str(toml_str).unwrap();
+        let tree: Tree = ron::from_str(ron_str).unwrap();
         assert_eq!(tree.nodes.len(), 1);
         
         if let Node::Command { name, executable, args, description } = &tree.nodes[0] {
@@ -92,24 +100,28 @@ mod tests {
 
     #[test]
     fn test_config_form_node() {
-        let toml_str = r#"
-        [[nodes]]
-        type = "form"
-        name = "Run Specific Test"
-        description = "Runs a single ExUnit test file"
-        executable = "mix"
-        args = ["test", "{{test_path}}"]
-
-        [[nodes.inputs]]
-        name = "test_path"
-        description = "Path to the test file"
-        
-        [[nodes.inputs]]
-        name = "optional_arg"
-        required = false
+        let ron_str = r#"
+        Tree(nodes: [
+            Form(
+                name: "Run Specific Test",
+                executable: "mix",
+                args: ["test", "{{test_path}}"],
+                description: "Runs a single ExUnit test file",
+                inputs: [
+                    (
+                        name: "test_path",
+                        description: Some("Path to the test file"),
+                    ),
+                    (
+                        name: "optional_arg",
+                        required: false,
+                    )
+                ]
+            )
+        ])
         "#;
         
-        let tree: Tree = toml::from_str(toml_str).unwrap();
+        let tree: Tree = ron::from_str(ron_str).unwrap();
         assert_eq!(tree.nodes.len(), 1);
         
         if let Node::Form { name, executable, args, description, inputs, .. } = &tree.nodes[0] {
