@@ -11,6 +11,7 @@ use crate::{
 pub struct FormState {
     pub form_node: Node,
     pub focused_index: usize,
+    pub validation_errors: Vec<usize>,
 }
 
 pub struct AppState {
@@ -121,6 +122,7 @@ impl AppState {
                     self.active_form = Some(FormState {
                         form_node: node.clone(),
                         focused_index: 0,
+                        validation_errors: Vec::new(),
                     });
                 }
             }
@@ -162,6 +164,7 @@ impl AppState {
                     if let Node::Form { inputs, .. } = &mut form_state.form_node {
                         if let Some(input) = inputs.get_mut(form_state.focused_index) {
                             input.value.pop();
+                            form_state.validation_errors.retain(|&i| i != form_state.focused_index);
                         }
                     }
                 }
@@ -169,8 +172,42 @@ impl AppState {
                     if let Node::Form { inputs, .. } = &mut form_state.form_node {
                         if let Some(input) = inputs.get_mut(form_state.focused_index) {
                             input.value.push(c);
+                            form_state.validation_errors.retain(|&i| i != form_state.focused_index);
                         }
                     }
+                }
+                KeyCode::Enter => {
+                    let mut errors = Vec::new();
+                    if let Node::Form { inputs, executable, args, name, description, .. } = &form_state.form_node {
+                        for (i, input) in inputs.iter().enumerate() {
+                            if input.required && input.value.trim().is_empty() {
+                                errors.push(i);
+                            }
+                        }
+
+                        if errors.is_empty() {
+                            let mut interpolated_args = args.clone();
+                            for arg in &mut interpolated_args {
+                                for input in inputs {
+                                    let placeholder = format!("{{{{{}}}}}", input.name);
+                                    *arg = arg.replace(&placeholder, &input.value);
+                                }
+                            }
+
+                            let command = Node::Command {
+                                name: name.clone(),
+                                executable: executable.clone(),
+                                args: interpolated_args,
+                                description: description.clone(),
+                            };
+
+                            self.command_to_run = Some(command);
+                            self.should_quit = true;
+                            self.active_form = None;
+                            return;
+                        }
+                    }
+                    form_state.validation_errors = errors;
                 }
                 _ => {}
             }

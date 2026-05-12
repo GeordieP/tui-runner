@@ -233,13 +233,25 @@ pub fn render(frame: &mut Frame, app: &AppState) {
                 }
                 
                 let is_focused = i == form_state.focused_index;
-                let color = if is_focused { Color::Yellow } else { Color::DarkGray };
+                let has_error = form_state.validation_errors.contains(&i);
+                
+                let color = if has_error {
+                    Color::Red
+                } else if is_focused { 
+                    Color::Yellow 
+                } else { 
+                    Color::DarkGray 
+                };
 
-                let input_title = if let Some(desc) = &input.description {
+                let mut input_title = if let Some(desc) = &input.description {
                     format!("{} ({})", input.name, desc)
                 } else {
                     input.name.clone()
                 };
+                
+                if has_error {
+                    input_title.push_str(" - REQUIRED");
+                }
 
                 let display_text = if is_focused {
                     format!("{}█", input.value)

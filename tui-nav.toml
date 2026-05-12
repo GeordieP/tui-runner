@@ -27,17 +27,17 @@ description = "Run lazygit"
 
 [[nodes]]
 type = "form"
-name = "NPM Run Test (Form Example)"
-description = "Run an npm test by name with retries"
-executable = "npm"
-args = ["run", "test", "--", "{{test_name}}", "--retries", "{{retries}}"]
+name = "Echo (Form Example)"
+description = "echo some strings"
+executable = "echo"
+args = ["hello", "{{your_name}},", "welcome to", "{{app_name}}"]
 
   [[nodes.inputs]]
-  name = "test_name"
-  description = "Name of the test to run"
+  name = "your_name"
+  description = "Your name"
 
   [[nodes.inputs]]
-  name = "retries"
-  description = "Number of retries (optional)"
+  name = "app_name"
+  description = "Name of the app"
   required = false
 

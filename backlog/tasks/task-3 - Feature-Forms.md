@@ -1,13 +1,13 @@
 ---
 id: TASK-3
 title: 'Feature: Forms'
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-05-12 03:18'
-updated_date: '2026-05-12 20:20'
+updated_date: '2026-05-12 23:12'
 labels: []
 dependencies: []
-ordinal: 9000
+ordinal: 14000
 ---
 
 ## Description
@@ -47,8 +47,10 @@ Keybindings (when form pop-up is active):
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Complete all the sub-tasks (TASK-3.1, TASK-3.2, TASK-3.3)
+- [x] #1 Complete all the sub-tasks (TASK-3.1, TASK-3.2, TASK-3.3)
 <!-- AC:END -->
+
+
 
 
 
