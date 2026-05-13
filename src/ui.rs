@@ -67,8 +67,8 @@ pub fn render(frame: &mut Frame, app: &AppState) {
         .direction(Direction::Horizontal)
         .constraints(vec![
             Constraint::Percentage(25), // Left Pane (Parent)
-            Constraint::Percentage(50), // Middle Pane (Active)
-            Constraint::Percentage(25), // Right Pane (Preview)
+            Constraint::Percentage(40), // Middle Pane (Active)
+            Constraint::Percentage(35), // Right Pane (Preview)
         ])
         .split(frame.area());
 
@@ -125,8 +125,7 @@ pub fn render(frame: &mut Frame, app: &AppState) {
 
     let middle_list = List::new(items)
         .block(middle_block)
-        .highlight_style(highlight_style)
-        .highlight_symbol(">> ");
+        .highlight_style(highlight_style);
 
     let mut middle_list_state = ListState::default();
     if !current_items.is_empty() {
@@ -208,7 +207,7 @@ pub fn render(frame: &mut Frame, app: &AppState) {
             frame.render_widget(Clear, area);
 
             let block = Block::default()
-                .title(format!(" Form: {} ", name))
+                .title(format!(" {} ", name))
                 .borders(Borders::ALL)
                 .style(Style::default().fg(Color::Reset));
             
