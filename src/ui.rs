@@ -164,7 +164,9 @@ pub fn render(frame: &mut Frame, app: &AppState) {
                 ]),
             ];
 
-            let preview_paragraph = Paragraph::new(text).block(right_block);
+            let preview_paragraph = Paragraph::new(text)
+                .block(right_block)
+                .wrap(Wrap { trim: true });
             frame.render_widget(preview_paragraph, layout[2]);
         }
         Some(Node::Form { executable, args, description, inputs, .. }) => {
@@ -192,7 +194,9 @@ pub fn render(frame: &mut Frame, app: &AppState) {
                 text.push(Line::from(format!("  {} {} - {}", req_indicator, input.name, input.description.as_deref().unwrap_or(""))));
             }
 
-            let preview_paragraph = Paragraph::new(text).block(right_block);
+            let preview_paragraph = Paragraph::new(text)
+                .block(right_block)
+                .wrap(Wrap { trim: true });
             frame.render_widget(preview_paragraph, layout[2]);
         }
         None => {
