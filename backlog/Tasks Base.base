@@ -1,0 +1,16 @@
+views:
+  - type: table
+    name: Table
+    filters:
+      and:
+        - id.startsWith("TASK-")
+    order:
+      - id
+      - file.name
+      - assignee
+      - created_date
+      - status
+      - priority
+      - parent_task_id
+    columnSize:
+      file.name: 460
