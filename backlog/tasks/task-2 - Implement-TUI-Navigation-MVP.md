@@ -3,12 +3,13 @@ id: TASK-2
 title: Implement TUI Navigation MVP
 status: Done
 assignee: []
-created_date: '2026-05-11 21:02'
-updated_date: '2026-05-11 22:43'
+created_date: 2026-05-11 21:02
+updated_date: 2026-05-11 22:43
 labels: []
 dependencies: []
 priority: high
 ordinal: 8000
+aliases: TASK-2
 ---
 
 ## Description
